@@ -146,7 +146,17 @@ cdef class Aggregator:
         cdef Py_ssize_t i
 
         if ignore_nan:
-            values = np.array(values)[~np.isnan(values)]
+            if axis == 0:
+                out = np.empty(data.shape[1], dtype=np.float64)
+                for i in range(data.shape[1]):
+                    out[i] = self.aggregate_1d(data[:, i], ignore_nan=True)
+            elif axis == 1:
+                out = np.empty(data.shape[0], dtype=np.float64)
+                for i in range(data.shape[0]):
+                    out[i] = self.aggregate_1d(data[i, :], ignore_nan=True)
+            else:
+                raise ValueError('Axis "{}" not recognised.'.format(axis))
+            return out
 
         if self._func == AggFuncs.PRODUCT:
             return np.prod(values, axis=axis)

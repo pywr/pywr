@@ -99,3 +99,45 @@ def test_aggregator_2d(agg_func, axis):
     result = agg.aggregate_2d(data, axis=axis)
     assert len(result) == data.shape[1 - axis]
     np.testing.assert_allclose(result, npy_func(data, axis=axis))
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_aggregator_2d_ignore_nan(agg_func, axis):
+    """Test Aggregator.aggregate_2d with ignore_nan=True."""
+    agg_func_name, npy_func = agg_func
+
+    agg = Aggregator(agg_func_name)
+
+    # Columns (axis=0) or rows (axis=1) include:
+    # - a slice with no NaNs
+    # - slices with NaNs at different positions
+    # - an all-NaN slice
+    base = np.array(
+        [
+            [1.0, 2.0, np.nan, np.nan],
+            [0.0, np.nan, 4.0, np.nan],
+            [3.0, 6.0, 0.0, np.nan],
+            [5.0, 8.0, np.nan, np.nan],
+            [2.0, 0.0, 1.0, np.nan],
+        ],
+        dtype=np.float64,
+    )
+    data = base if axis == 0 else np.ascontiguousarray(base.T)
+
+    result = np.asarray(agg.aggregate_2d(data, axis=axis, ignore_nan=True))
+    assert len(result) == data.shape[1 - axis]
+
+    expected = []
+    for i in range(data.shape[1 - axis]):
+        s = data[:, i] if axis == 0 else data[i, :]
+        valid = s[~np.isnan(s)]
+        expected.append(np.nan if len(valid) == 0 else npy_func(valid))
+
+    np.testing.assert_allclose(result, expected, equal_nan=True)
+
+
+def test_aggregator_2d_ignore_nan_invalid_axis():
+    agg = Aggregator("mean")
+    data = np.array([[1.0, 2.0], [3.0, 4.0]])
+    with pytest.raises(ValueError, match="Axis"):
+        agg.aggregate_2d(data, axis=2, ignore_nan=True)
