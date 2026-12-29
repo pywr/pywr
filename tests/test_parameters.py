@@ -46,7 +46,7 @@ from pywr.parameters import (
 from pywr.recorders import AssertionRecorder, assert_rec
 from pywr.model import OrphanedParameterWarning
 from pywr.dataframe_tools import ResamplingError
-from pywr.recorders import Recorder
+from pywr.recorders import NumpyArrayIndexParameterRecorder, Recorder
 from fixtures import simple_linear_model, simple_storage_model
 from helpers import load_model
 import json
@@ -1866,6 +1866,35 @@ class TestThresholdParameters:
 
         with pytest.raises(TypeError, match="use_max_flow"):
             load_parameter(simple_linear_model, {**data, "use_max_flow": True})
+
+    @pytest.mark.parametrize(
+        "parameter_type", ["multiplethresholdindex", "multiplethresholdparameterindex"]
+    )
+    def test_multiple_threshold_time_varying(self, simple_linear_model, parameter_type):
+        """Test thresholds are evaluated before the parameter that uses them."""
+        model = simple_linear_model
+        model.nodes["Input"].max_flow = 5.0
+        model.nodes["Output"].cost = -10.0
+        model.timestepper.start = "1920-01-01"
+        model.timestepper.end = "1920-01-06"
+
+        # The threshold is created before the parameter that depends on it.
+        ArrayIndexedParameter(model, [4, 4, 6, 6, 4, 4], name="threshold")
+
+        data = {"type": parameter_type, "thresholds": ["threshold"]}
+        if parameter_type == "multiplethresholdindex":
+            # Compares with the flow in the previous timestep, which is zero at the start.
+            data["node"] = "Input"
+            expected = [1, 0, 1, 1, 0, 0]
+        else:
+            data["parameter"] = {"type": "constant", "value": 5.0}
+            expected = [0, 0, 1, 1, 0, 0]
+
+        parameter = load_parameter(model, data)
+        rec = NumpyArrayIndexParameterRecorder(model, parameter)
+        model.run()
+
+        np.testing.assert_array_equal(rec.data[:, 0], expected)
 
     @pytest.mark.parametrize(
         "threshold, ratchet",
