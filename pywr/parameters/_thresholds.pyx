@@ -195,7 +195,7 @@ cdef class MultipleThresholdIndexParameter(IndexParameter):
     node : `pywr.core.AbstractNode`
     thresholds : iterable of `Parameter` instances or floats
     """
-    def __init__(self, model, node, thresholds, use_max_flow=False, **kwargs):
+    def __init__(self, model, node, thresholds, **kwargs):
         super(MultipleThresholdIndexParameter, self).__init__(model, **kwargs)
         self.node = node
 
@@ -247,7 +247,7 @@ cdef class MultipleThresholdParameterIndexParameter(IndexParameter):
     parameter : Parameter
     thresholds : iterable of `Parameter` instances or floats
     """
-    def __init__(self, model, parameter, thresholds, use_max_flow=False, **kwargs):
+    def __init__(self, model, parameter, thresholds, **kwargs):
         super(MultipleThresholdParameterIndexParameter, self).__init__(model, **kwargs)
         self.parameter = parameter
         self.children.add(parameter)
