@@ -853,7 +853,7 @@ cdef class FlowDurationCurveRecorder(NumpyArrayNodeRecorder):
             kwargs["temporal_agg_func"] = kwargs.pop("fdc_agg_func")
 
         super(FlowDurationCurveRecorder, self).__init__(model, node, **kwargs)
-        self._percentiles = np.asarray(percentiles, dtype=np.float64)
+        self._percentiles = np.array(percentiles, dtype=np.float64)
 
     cpdef finish(self):
         self._fdc = np.percentile(np.asarray(self._data), np.asarray(self._percentiles), axis=0)
@@ -1283,7 +1283,7 @@ cdef class StorageDurationCurveRecorder(NumpyArrayStorageRecorder):
             kwargs["temporal_agg_func"] = kwargs.pop("sdc_agg_func")
 
         super(StorageDurationCurveRecorder, self).__init__(model, node, **kwargs)
-        self._percentiles = np.asarray(percentiles, dtype=np.float64)
+        self._percentiles = np.array(percentiles, dtype=np.float64)
 
 
     cpdef finish(self):
@@ -2015,11 +2015,11 @@ cdef class AnnualCountIndexThresholdRecorder(Recorder):
         if self.include_from_month is None or self.include_from_day is None:
             include_from = 1
         else:
-            include_from = pd.Timestamp(self._current_year, self.include_from_month, self.include_from_day).dayofyear
+            include_from = pd.Timestamp(self._current_year, self.include_from_month, self.include_from_day).day_of_year
         if self.include_to_month is None or self.include_to_day is None:
             include_to = 366
         else:
-            include_to = pd.Timestamp(self._current_year, self.include_to_month, self.include_to_day).dayofyear
+            include_to = pd.Timestamp(self._current_year, self.include_to_month, self.include_to_day).day_of_year
         if not (include_from <= ts.dayofyear <= include_to):
             return
 

@@ -472,7 +472,7 @@ cdef class ControlCurveParameter(BaseControlCurveParameter):
         def __get__(self):
             return np.asarray(self._values)
         def __set__(self, values):
-            self._values = np.asarray(values, dtype=np.float64)
+            self._values = np.array(values, dtype=np.float64)
 
     property variable_indices:
         def __get__(self):

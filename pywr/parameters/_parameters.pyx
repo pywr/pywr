@@ -287,7 +287,7 @@ cdef class ArrayIndexedParameter(Parameter):
     """
     def __init__(self, model, values, *args, **kwargs):
         super(ArrayIndexedParameter, self).__init__(model, *args, **kwargs)
-        self.values = np.asarray(values, dtype=np.float64)
+        self.values = np.array(values, dtype=np.float64)
 
     cdef calc_values(self, Timestep ts):
         # constant parameter can just set the entire array to one value
@@ -311,7 +311,7 @@ cdef class ArrayIndexedScenarioParameter(Parameter):
         """
         super(ArrayIndexedScenarioParameter, self).__init__(model, *args, **kwargs)
         cdef int i
-        values = np.asarray(values, dtype=np.float64)
+        values = np.array(values, dtype=np.float64)
         if values.ndim != 2:
             raise ValueError("Values must be two dimensional.")
         if scenario._size != values.shape[1]:
@@ -559,8 +559,8 @@ cdef class ArrayIndexedScenarioMonthlyFactorsParameter(Parameter):
         """
         super(ArrayIndexedScenarioMonthlyFactorsParameter, self).__init__(model, *args, **kwargs)
 
-        values = np.asarray(values, dtype=np.float64)
-        factors = np.asarray(factors, dtype=np.float64)
+        values = np.array(values, dtype=np.float64)
+        factors = np.array(factors, dtype=np.float64)
         if factors.ndim != 2:
             raise ValueError("Factors must be two dimensional.")
 
@@ -940,7 +940,7 @@ cdef class UniformDrawdownProfileParameter(Parameter):
         super(UniformDrawdownProfileParameter, self).reset()
         # Reset day of the year based on a leap year.
         # Note that this is zero-based
-        self._reset_idoy = pandas.Period(year=2016, month=self.reset_month, day=self.reset_day, freq='D').dayofyear - 1
+        self._reset_idoy = pandas.Period(year=2016, month=self.reset_month, day=self.reset_day, freq='D').day_of_year - 1
 
     cpdef double value(self, Timestep ts, ScenarioIndex scenario_index) except? -1:
         cdef int current_idoy = ts.dayofyear_index
