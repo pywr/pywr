@@ -324,7 +324,11 @@ def read_dataframe(model, data):
     else:
         raise NotImplementedError('Unsupported file type: "{}"'.format(filetype))
 
-    if df.index.dtype.name == "object" and data.get("parse_dates", False):
+    # Unparsed dates give an `object` index in pandas 2 and a `str` index in pandas 3
+    is_unparsed = pandas.api.types.is_object_dtype(df.index.dtype) or isinstance(
+        df.index.dtype, pandas.StringDtype
+    )
+    if is_unparsed and data.get("parse_dates", False):
         # catch dates that haven't been parsed yet
         raise TypeError(
             'Invalid DataFrame index type "{}" in "{}".'.format(

@@ -144,7 +144,7 @@ cdef class ScenarioCollection:
                 self._user_combinations = None
                 return
             cdef Scenario sc
-            values = np.asarray(values, dtype=np.int32)
+            values = np.array(values, dtype=np.int32)
             if values.ndim != 2:
                 raise ValueError('A 2-dimensional array of scenario indices must be provided.')
             if values.shape[1] != len(self._scenarios):
