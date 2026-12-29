@@ -1848,6 +1848,26 @@ class TestThresholdParameters:
         model.run()
 
     @pytest.mark.parametrize(
+        "data",
+        [
+            {"type": "multiplethresholdindex", "node": "Input"},
+            {
+                "type": "multiplethresholdparameterindex",
+                "parameter": {"type": "constant", "value": 5.0},
+            },
+        ],
+        ids=["node", "parameter"],
+    )
+    def test_multiple_threshold_unknown_keyword(self, simple_linear_model, data):
+        """Test the removed `use_max_flow` keyword is rejected, not ignored."""
+        data = {**data, "thresholds": [10, 5]}
+        # The same data loads without the keyword
+        load_parameter(simple_linear_model, dict(data))
+
+        with pytest.raises(TypeError, match="use_max_flow"):
+            load_parameter(simple_linear_model, {**data, "use_max_flow": True})
+
+    @pytest.mark.parametrize(
         "threshold, ratchet",
         [
             [5.0, False],
