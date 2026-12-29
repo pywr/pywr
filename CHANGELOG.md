@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.33.0] - 2026-12-29
+
+### 🚀 Features
+
+- Add ensemble names to TablesRecorder ([#1189](https://github.com/pywr/pywr/issues/1189))
+
+### 🐛 Bug Fixes
+
+- Handle ignore_nan per slice in Aggregator.aggregate_2d ([#1202](https://github.com/pywr/pywr/issues/1202))
+- Evaluate thresholds before multiple threshold index parameters ([#1203](https://github.com/pywr/pywr/issues/1203))
+- [**breaking**] Remove unused use_max_flow argument from multiple threshold parameters ([#1204](https://github.com/pywr/pywr/issues/1204))
+- Support pandas 3 and remove the pandas<3 pin. ([#1201](https://github.com/pywr/pywr/issues/1201))
+
+### ⚙️ Miscellaneous Tasks
+
+- Use PyPI trusted publishing and harden the build workflow.
+- Skip existing files on TestPyPI and harden the lint workflow.
+- Pin black in pyproject.toml and use it in the lint workflow.
+
 ## [1.32.0] - 2026-11-17
 
 ### 🚀 Features
