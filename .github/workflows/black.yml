@@ -17,6 +17,6 @@ jobs:
         with:
           python-version: '3.11'
       # The black version is taken from the pinned "dev" dependency group in pyproject.toml.
-      - uses: psf/black@258e7dbf348bc23cb70b8cdf693481c04634ebcc # 26.10.1
+      - uses: psf/black@d90b523343f036139c25bec90a5f3cc13945b33f # 26.12.0
         with:
           use_pyproject: true
